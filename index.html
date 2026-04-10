@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ActivityIndicator — Demo</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+    background: #f5f5f0;
+    color: #1a1a1a;
+    padding: 48px 32px;
+    min-height: 100vh;
+  }
+  h1 { font-size: 22px; font-weight: 500; margin-bottom: 6px; }
+  .subtitle { font-size: 14px; color: #888; margin-bottom: 40px; }
+  .section { margin-bottom: 36px; }
+  .section-title { font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #aaa; margin-bottom: 14px; }
+  .row { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .card { background: #fff; border-radius: 12px; padding: 18px 22px; display: flex; align-items: center; gap: 14px; border: 0.5px solid #e0e0e0; }
+  .card-dark { background: #1a2e23; border-color: transparent; }
+  .card-label { font-size: 13px; color: #888; min-width: 64px; }
+  .badge { font-size: 11px; padding: 3px 9px; border-radius: 999px; font-weight: 500; }
+  .badge-ios     { background: #e8f5f0; color: #1a7a55; }
+  .badge-android { background: #e8f0fe; color: #1a5fbf; }
+  .badge-web     { background: #fef3e8; color: #b06010; }
+  .detected-bar { background: #fff; border: 0.5px solid #e0e0e0; border-radius: 10px; padding: 14px 18px; font-size: 13px; color: #666; margin-bottom: 32px; display: flex; align-items: center; gap: 10px; }
+  .detected-bar strong { color: #1a1a1a; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #5DCAA5; flex-shrink: 0; }
+  .tab-row { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+  .tab { padding: 7px 16px; border-radius: 7px; border: 0.5px solid #d8d8d8; background: #fff; font-size: 13px; cursor: pointer; color: #666; transition: all 0.15s; }
+  .tab:hover { background: #f0f0eb; }
+  .tab.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+  .preview-card { background: #fff; border: 0.5px solid #e0e0e0; border-radius: 12px; padding: 24px; display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+  .preview-label { font-size: 13px; color: #888; flex: 1; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border-radius: 8px; border: 0.5px solid #d0d0d0; background: #fff; font-size: 14px; cursor: pointer; color: #1a1a1a; transition: background 0.15s; }
+  .btn:hover { background: #f0f0eb; }
+  pre { background: #1c1c1e; color: #e0e0e0; border-radius: 10px; padding: 20px 24px; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 12.5px; line-height: 1.75; overflow-x: auto; }
+  .cm { color: #636366; }
+  .ck { color: #9cdcfe; }
+  .cv { color: #ce9178; }
+  .cf { color: #dcdcaa; }
+  .cs { color: #4ec9b0; }
+</style>
+</head>
+<body>
+
+<h1>ActivityIndicator</h1>
+<p class="subtitle">Platform-adaptive spinner · iOS / Android / Web</p>
+
+<div class="detected-bar">
+  <div class="dot"></div>
+  Detected platform: <strong id="detected-name">—</strong>
+  &nbsp;·&nbsp;
+  <span id="detected-ua" style="color:#aaa;font-size:12px;"></span>
+</div>
+
+<!-- Platform switcher -->
+<div class="section">
+  <p class="section-title">Preview by platform</p>
+  <div class="tab-row">
+    <button class="tab" onclick="switchPlatform('ios')">iOS</button>
+    <button class="tab" onclick="switchPlatform('android')">Android</button>
+    <button class="tab" onclick="switchPlatform('default')">Default</button>
+    <button class="tab" onclick="switchPlatform('auto')" id="tab-auto">Auto (your device)</button>
+  </div>
+  <div class="preview-card">
+    <div id="preview-spinner"></div>
+    <span class="preview-label" id="preview-label">—</span>
+    <span class="badge" id="preview-badge"></span>
+  </div>
+</div>
+
+<!-- Sizes -->
+<div class="section">
+  <p class="section-title">Sizes</p>
+  <div class="row">
+    <div class="card"><span class="card-label">20 px</span><div id="sz-20"></div></div>
+    <div class="card"><span class="card-label">40 px</span><div id="sz-40"></div></div>
+    <div class="card"><span class="card-label">60 px</span><div id="sz-60"></div></div>
+  </div>
+</div>
+
+<!-- Show/Hide -->
+<div class="section">
+  <p class="section-title">Show / hide via JS</p>
+  <div class="card" style="gap:20px;">
+    <div id="toggle-container"></div>
+    <button class="btn" id="toggle-btn">Show spinner</button>
+    <code style="font-size:12px;color:#3a7a55;background:#e8f5f0;padding:3px 8px;border-radius:4px;" id="toggle-code">spinner.hide()</code>
+  </div>
+</div>
+
+<!-- Code -->
+<div class="section">
+  <p class="section-title">Usage</p>
+  <pre><span class="cm">// 1. HTML attribute — auto-init, no JS required</span>
+&lt;div <span class="ck">data-spinner</span>
+     <span class="ck">data-size</span>=<span class="cv">"40"</span>
+     <span class="ck">data-color</span>=<span class="cv">"#5DCAA5"</span>
+     <span class="ck">data-platform</span>=<span class="cv">"auto"</span>&gt;&lt;/div&gt;
+
+<span class="cm">// 2. JS constructor</span>
+<span class="ck">const</span> spinner = <span class="ck">new</span> <span class="cs">ActivityIndicator</span>(<span class="cv">'#container'</span>, {
+  size:     <span class="cv">40</span>,
+  color:    <span class="cv">'#5DCAA5'</span>,
+  platform: <span class="cv">'auto'</span>,  <span class="cm">// 'ios' | 'android' | 'default' | 'auto'</span>
+});
+
+spinner.<span class="cf">show</span>();
+spinner.<span class="cf">hide</span>();
+spinner.<span class="cf">destroy</span>();
+spinner.<span class="cf">setColor</span>(<span class="cv">'#ffffff'</span>);
+spinner.<span class="cf">setSize</span>(<span class="cv">24</span>);
+
+<span class="cm">// 3. Static platform detection</span>
+<span class="cs">ActivityIndicator</span>.<span class="cf">getPlatform</span>(); <span class="cm">// → 'ios' | 'android' | 'default'</span></pre>
+</div>
+
+<script>
+// ─── ActivityIndicator class (inline for file:// compatibility) ──────────────
+
+class ActivityIndicator {
+  static getPlatform() {
+    const ua = navigator.userAgent;
+    if (/android/i.test(ua)) return 'android';
+    if (/iphone|ipod/i.test(ua)) return 'ios';
+    if (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1) return 'ios';
+    return 'default';
+  }
+
+  constructor(target, options = {}) {
+    this.el = typeof target === 'string' ? document.querySelector(target) : target;
+    if (!this.el) throw new Error(`ActivityIndicator: target not found — "${target}"`);
+    this.options = Object.assign({ size: 40, color: '#5DCAA5', platform: 'auto', blades: 12, duration: 1000 }, options);
+    this._platform = this.options.platform === 'auto' ? ActivityIndicator.getPlatform() : this.options.platform;
+    this._injectKeyframes();
+    this._build(this._platform);
+  }
+
+  _injectKeyframes() {
+    if (document.getElementById('ai-keyframes')) return;
+    const s = document.createElement('style');
+    s.id = 'ai-keyframes';
+    s.textContent = `
+      @keyframes ai-fade { 0% { opacity:1 } 100% { opacity:0.15 } }
+      @keyframes ai-rotate { to { transform:rotate(360deg) } }
+      @keyframes ai-dash {
+        0%   { stroke-dasharray:1,150;  stroke-dashoffset:0 }
+        50%  { stroke-dasharray:90,150; stroke-dashoffset:-35 }
+        100% { stroke-dasharray:90,150; stroke-dashoffset:-124 }
+      }
+      @keyframes ai-spin { to { transform:rotate(360deg) } }
+    `;
+    document.head.appendChild(s);
+  }
+
+  _build(platform) {
+    this.wrapper = document.createElement('div');
+    Object.assign(this.wrapper.style, { display:'inline-flex', alignItems:'center', justifyContent:'center', flexShrink:'0' });
+    if (platform === 'ios') this._buildIOS();
+    else if (platform === 'android') this._buildAndroid();
+    else this._buildDefault();
+    this.el.appendChild(this.wrapper);
+  }
+
+  _buildIOS() {
+    const { size, color, blades, duration } = this.options;
+    const inner = document.createElement('div');
+    Object.assign(inner.style, { position:'relative', width:size+'px', height:size+'px' });
+    for (let i = 0; i < blades; i++) {
+      const b = document.createElement('span');
+      Object.assign(b.style, {
+        position:'absolute', left:'50%', top:'50%',
+        width:'11%', height:'26%', marginLeft:'-5.5%', marginTop:'-13%',
+        background: color, borderRadius:'999px', transformOrigin:'center bottom',
+        transform:`rotate(${(360/blades)*i}deg) translateY(-80%)`,
+        animation:`ai-fade ${duration/1000}s linear -${((blades-i)/blades*(duration/1000)).toFixed(3)}s infinite`
+      });
+      inner.appendChild(b);
+    }
+    this.wrapper.appendChild(inner);
+    this._inner = inner;
+  }
+
+  _buildAndroid() {
+    const { size, color } = this.options;
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('width', size); svg.setAttribute('height', size); svg.setAttribute('viewBox','0 0 50 50');
+    Object.assign(svg.style, { animation:'ai-rotate 1.4s linear infinite', transformOrigin:'center' });
+    const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('cx','25'); c.setAttribute('cy','25'); c.setAttribute('r','20');
+    c.setAttribute('fill','none'); c.setAttribute('stroke', color);
+    c.setAttribute('stroke-width','4'); c.setAttribute('stroke-linecap','round');
+    c.setAttribute('stroke-dasharray','1,150'); c.setAttribute('stroke-dashoffset','0');
+    c.style.animation = 'ai-dash 1.4s ease-in-out infinite';
+    svg.appendChild(c);
+    this.wrapper.appendChild(svg);
+    this._circle = c;
+  }
+
+  _buildDefault() {
+    const { size, color } = this.options;
+    const ring = document.createElement('div');
+    const t = Math.max(2, size * 0.08);
+    Object.assign(ring.style, { width:size+'px', height:size+'px', border:`${t}px solid #e0e0e0`, borderTop:`${t}px solid ${color}`, borderRadius:'50%', animation:'ai-spin 0.8s linear infinite' });
+    this.wrapper.appendChild(ring);
+    this._ring = ring;
+  }
+
+  show()   { this.wrapper.style.display = 'inline-flex'; return this; }
+  hide()   { this.wrapper.style.display = 'none'; return this; }
+  destroy(){ this.wrapper.remove(); }
+
+  setColor(color) {
+    this.options.color = color;
+    if (this._platform === 'ios') this.wrapper.querySelectorAll('span').forEach(b => b.style.background = color);
+    else if (this._platform === 'android') this._circle && this._circle.setAttribute('stroke', color);
+    else this._ring && (this._ring.style.borderTopColor = color);
+    return this;
+  }
+
+  setSize(size) {
+    this.options.size = size;
+    this.wrapper.innerHTML = '';
+    this._build(this._platform);
+    return this;
+  }
+}
+
+// Auto-init
+document.querySelectorAll('[data-spinner]').forEach(el => {
+  new ActivityIndicator(el, {
+    size:     parseInt(el.dataset.size, 10) || 40,
+    color:    el.dataset.color    || '#5DCAA5',
+    platform: el.dataset.platform || 'auto',
+  });
+});
+
+// ─── Demo logic ──────────────────────────────────────────────────────────────
+
+const detected = ActivityIndicator.getPlatform();
+const names = { ios: 'iOS', android: 'Android', default: 'Desktop / unknown' };
+document.getElementById('detected-name').textContent = names[detected];
+document.getElementById('detected-ua').textContent = navigator.userAgent.slice(0, 60) + '…';
+
+const badgeMeta = {
+  ios:     ['iOS · Activity Indicator', 'badge-ios'],
+  android: ['Android · Material',       'badge-android'],
+  default: ['Web · CSS spinner',         'badge-web'],
+};
+
+const labelText = {
+  ios:     'iOS Activity Indicator — 12-blade spinner',
+  android: 'Android Material — circular progress arc',
+  default: 'Web default — CSS border spinner',
+};
+
+let previewSpinner = null;
+
+function switchPlatform(p) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`[onclick="switchPlatform('${p}')"]`).classList.add('active');
+
+  const target = p === 'auto' ? detected : p;
+  const container = document.getElementById('preview-spinner');
+  container.innerHTML = '';
+  if (previewSpinner) previewSpinner.destroy && (container.innerHTML = '');
+  previewSpinner = new ActivityIndicator(container, { size: 40, color: '#5DCAA5', platform: target });
+
+  const [label, cls] = badgeMeta[target];
+  document.getElementById('preview-badge').textContent = label;
+  document.getElementById('preview-badge').className = 'badge ' + cls;
+  document.getElementById('preview-label').textContent = labelText[target];
+}
+
+switchPlatform('auto');
+
+// Size demos — always use auto-detected platform
+['20','40','60'].forEach(s => {
+  new ActivityIndicator(document.getElementById('sz-'+s), { size: parseInt(s), color: '#5DCAA5' });
+});
+
+// Toggle demo
+const toggleSpinner = new ActivityIndicator(
+  document.getElementById('toggle-container'),
+  { size: 40, color: '#5DCAA5' }
+);
+toggleSpinner.hide();
+let visible = false;
+document.getElementById('toggle-btn').addEventListener('click', () => {
+  visible = !visible;
+  visible ? toggleSpinner.show() : toggleSpinner.hide();
+  document.getElementById('toggle-btn').textContent = visible ? 'Hide spinner' : 'Show spinner';
+  document.getElementById('toggle-code').textContent = visible ? 'spinner.show()' : 'spinner.hide()';
+  document.getElementById('toggle-container').style.display = visible ? 'inline-flex' : 'none';
+});
+</script>
+</body>
+</html>
